@@ -1,4 +1,5 @@
 import cv2 as cv
+import tracker as tracker_helper
 def main():
 
     '''
@@ -11,18 +12,47 @@ def main():
         print("Video could not open")
         exit()
 
+    tracking_started = False
     while True:
-        results = cap.read() # returns 2 values, (success, frame)
-        success = results[0] # true is opencv successfully read a frame, false if it failed or reached the end of the video
-        frame = results[1] # actual image/frame from video
-
+        success, frame = cap.read()
         if not success:
-            print("Could not read video.")
-            break
+            print("Could not read first frame")
+            cap.release()
+            cv.destroyAllWindows()
+            exit()
+        if tracking_started:
+            track_success, bbox = tracker.update(frame) # update tracker
+            if track_success:# draw rectangle
+                x = int(bbox[0]) # have to type cast these values into ints because it may return decimal but cv.rectangle needs whole numbers for pixel position
+                y = int(bbox[1])
+                width = int(bbox[2])
+                height = int(bbox[3])
+                # .rectangle() draws a rectangle on the image (i.e the frame)
+                # parameters are (image, top left point, bottom right point, color, thickness)
+                cv.rectangle(frame, (x,y), (x+width, y+height), (0, 255, 0), 2)
+                '''
+                (0,0) ----------------------> x direction
+                |
+                |
+                |
+                |
+                v
+               y direction
+                '''
+            else:
+                print("Tracking lost")
+        cv.imshow("Bowling Video", frame)
+        key = cv.waitKey(25)
+        if key == ord("q"): # this will stop the loop
+            break 
 
-        cv.imshow("Bowling video", frame) # will show a window of each frame of the bowling video
-        cv.waitKey(25) # waits 25 milliseconds before showing the next frame
-    
+        if key == ord("s"): # this will allow me draw a box around the bowling ball when its in the correct frame
+            bbox = cv.selectROI("Selecting ball", frame, True, True)
+            cv.destroyWindow("Selecting ball") # closes the window that opened up to draw a box around the ball
+            tracker = tracker_helper.create_tracker() # creates the tracker object
+            tracker.init(frame, bbox) # initializes the tracker 
+            tracking_started = True # will enter the if statement to update the tracker every frame
+
     cap.release() # closes the video file that opencv used
     cv.destroyAllWindows() # closes the window that showed the frames
 
