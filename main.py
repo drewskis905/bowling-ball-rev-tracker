@@ -15,12 +15,12 @@ def main():
     tracking_started = False
     while True:
         success, frame = cap.read()
-        display_frame = cv.resize(frame, None, fx = 0.5, fy = 0.5) # resizes the window frame to fit
         if not success:
             print("Could not read first frame")
             cap.release()
             cv.destroyAllWindows()
-            exit()
+            break
+        display_frame = cv.resize(frame, None, fx = 0.5, fy = 0.5) # resizes the window frame to fit
         if tracking_started:
             track_success, bbox = tracker.update(display_frame) # update tracker
             if track_success:# draw rectangle
