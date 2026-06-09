@@ -40,6 +40,14 @@ def main():
                 v
                y direction
                 '''
+                ball_roi = display_frame[y:y+height, x:x+width] # crops the ball image using the coordinates from bbox
+                hsv_roi = cv.cvtColor(ball_roi, cv.COLOR_BGR2HSV) # converts the ball_roi from BGR to HSV because it makes color detection easier and tracking
+
+                lower_tape = (10, 20, 80)
+                upper_tape = (35, 120, 255)
+
+                mask = cv.inRange(hsv_roi, lower_tape, upper_tape) # cv.inRange checks every pixel in hsv_roi and see if the pixel is between lower and upper, if yes, then the pixel become white and black otherwise
+                cv.imshow("Tape mask", mask)
             else:
                 print("Tracking lost")
         cv.imshow("Bowling Video", display_frame)
