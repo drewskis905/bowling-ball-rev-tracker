@@ -1,4 +1,5 @@
 import cv2 as cv
+import numpy as np
 import tracker as tracker_helper
 def main():
 
@@ -47,6 +48,13 @@ def main():
                 upper_tape = (35, 120, 255)
 
                 mask = cv.inRange(hsv_roi, lower_tape, upper_tape) # cv.inRange checks every pixel in hsv_roi and see if the pixel is between lower and upper, if yes, then the pixel become white and black otherwise
+                roi_height, roi_width = ball_roi.shape[:2]
+                center_y = roi_height // 2
+                center_x = roi_width // 2
+                radius = int(min(roi_height, roi_width) * 0.42)
+                circle_mask = np.zeros(mask.shape, dtype = "uint8")
+                cv.circle(circle_mask, (center_x, center_y), radius, 255, -1)
+                mask = cv.bitwise_and(mask, circle_mask)
                 cv.imshow("Tape mask", mask)
             else:
                 print("Tracking lost")
