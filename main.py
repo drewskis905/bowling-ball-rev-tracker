@@ -14,6 +14,7 @@ def main():
         exit()
 
     tracking_started = False
+    trajectory = [] # store the coordinates of balls path
     while True:
         success, frame = cap.read()
         if not success:
@@ -29,6 +30,10 @@ def main():
                 y = int(bbox[1])
                 width = int(bbox[2])
                 height = int(bbox[3])
+                # gets the center of the bowling ball in each frame
+                ball_center_x = x + (width // 2)
+                ball_center_y = y + (height // 2)
+                trajectory.append((ball_center_x, ball_center_y))
                 # .rectangle() draws a rectangle on the image (i.e the frame)
                 # parameters are (image, top left point, bottom right point, color, thickness)
                 cv.rectangle(display_frame, (x,y), (x+width, y+height), (0, 255, 0), 2)
@@ -56,6 +61,10 @@ def main():
                 cv.circle(circle_mask, (center_x, center_y), radius, 255, -1)
                 mask = cv.bitwise_and(mask, circle_mask)
                 cv.imshow("Tape mask", mask)
+                cv.circle(display_frame, (ball_center_x, ball_center_y), 5, (0,0,255), -1)
+                for i in range(1, len(trajectory)): # this loop iterates through trajectory list
+                    # cv.line parameters are (image, start_point, end_point, color, thickness)
+                    cv.line(display_frame, trajectory[i - 1], trajectory[i], (0, 255, 0), 2) # draws a small green line connecting the two points
             else:
                 print("Tracking lost")
         cv.imshow("Bowling Video", display_frame)
@@ -67,7 +76,8 @@ def main():
             bbox = cv.selectROI("Selecting ball", display_frame, True, True)
             cv.destroyWindow("Selecting ball") # closes the window that opened up to draw a box around the ball
             tracker = tracker_helper.create_tracker() # creates the tracker object
-            tracker.init(display_frame, bbox) # initializes the tracker 
+            tracker.init(display_frame, bbox) # initializes the tracker
+            trajectory.clear() # removes every element from the list in the event that we select a new bbox 
             tracking_started = True # will enter the if statement to update the tracker every frame
 
     cap.release() # closes the video file that opencv used
