@@ -1,6 +1,7 @@
 import cv2 as cv
 import numpy as np
 import tracker as tracker_helper
+import csv
 def main():
 
     '''
@@ -37,7 +38,6 @@ def main():
                 ball_center_x = x + (width // 2)
                 ball_center_y = y + (height // 2)
                 trajectory.append((ball_center_x, ball_center_y, timestamp_sec))
-                print(trajectory[-1])
                 # .rectangle() draws a rectangle on the image (i.e the frame)
                 # parameters are (image, top left point, bottom right point, color, thickness)
                 cv.rectangle(display_frame, (x,y), (x+width, y+height), (0, 255, 0), 2)
@@ -85,6 +85,12 @@ def main():
             tracking_started = True # will enter the if statement to update the tracker every frame
 
     cap.release() # closes the video file that opencv used
+
+    with open("trajectory.csv", "w", newline="") as file:
+        writer = csv.writer(file) # creates an object that writes CSV data
+        writer.writerow(["x", "y", "timestamp_sec"]) # writes a single row containing the column headers
+        writer.writerows(trajectory) # writes every tuple in trajectory as a separate row
+
     cv.destroyAllWindows() # closes the window that showed the frames
 
 
