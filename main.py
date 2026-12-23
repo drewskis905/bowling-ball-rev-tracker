@@ -72,9 +72,15 @@ def main():
             else:
                 print("Tracking lost")
         cv.imshow("Bowling Video", display_frame)
+
         key = cv.waitKey(25)
+
         if key == ord("q"): # this will stop the loop
-            break 
+            break
+
+        if key == ord("e"): # this will stop the tracking so it doesn't include the ball hitting the pins (manual stop)
+            tracking_started = False
+            print("Tracking stopped")
 
         if key == ord("s"): # this will allow me draw a box around the bowling ball when its in the correct frame
             bbox = cv.selectROI("Selecting ball", display_frame, True, True)
@@ -83,6 +89,7 @@ def main():
             tracker.init(display_frame, bbox) # initializes the tracker
             trajectory.clear() # removes every element from the list in the event that we select a new bbox 
             tracking_started = True # will enter the if statement to update the tracker every frame
+
 
     cap.release() # closes the video file that opencv used
 
