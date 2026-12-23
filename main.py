@@ -22,6 +22,9 @@ def main():
             cap.release()
             cv.destroyAllWindows()
             break
+        timestamp_ms = cap.get(cv.CAP_PROP_POS_MSEC) # retrieves the playback timestamp in milliseconds
+        timestamp_sec = timestamp_ms / 1000 # converts milliseconds into seconds
+
         display_frame = cv.resize(frame, None, fx = 0.5, fy = 0.5) # resizes the window frame to fit
         if tracking_started:
             track_success, bbox = tracker.update(display_frame) # update tracker
@@ -33,7 +36,8 @@ def main():
                 # gets the center of the bowling ball in each frame
                 ball_center_x = x + (width // 2)
                 ball_center_y = y + (height // 2)
-                trajectory.append((ball_center_x, ball_center_y))
+                trajectory.append((ball_center_x, ball_center_y, timestamp_sec))
+                print(trajectory[-1])
                 # .rectangle() draws a rectangle on the image (i.e the frame)
                 # parameters are (image, top left point, bottom right point, color, thickness)
                 cv.rectangle(display_frame, (x,y), (x+width, y+height), (0, 255, 0), 2)
@@ -64,7 +68,7 @@ def main():
                 cv.circle(display_frame, (ball_center_x, ball_center_y), 5, (0,0,255), -1)
                 for i in range(1, len(trajectory)): # this loop iterates through trajectory list
                     # cv.line parameters are (image, start_point, end_point, color, thickness)
-                    cv.line(display_frame, trajectory[i - 1], trajectory[i], (0, 255, 0), 2) # draws a small green line connecting the two points
+                    cv.line(display_frame, trajectory[i - 1][:2], trajectory[i][:2], (0, 255, 0), 2) # draws a small green line connecting the two points
             else:
                 print("Tracking lost")
         cv.imshow("Bowling Video", display_frame)
