@@ -27,11 +27,24 @@ def main():
         display_frame = cv.resize(frame, None, fx = 0.5, fy = 0.5) # resizes the window frame to fit
         if tracker is not None:
             bbox = tracker_helper.update_tracker(tracker, display_frame) # update tracker
+
             if bbox is not None:
                 x, y, width, height = bbox
                 # gets the center of the bowling ball in each frame
                 ball_center_x, ball_center_y = trajectory_helper.calculate_ball_center(x, y, width, height)
                 trajectory.append((ball_center_x, ball_center_y, timestamp_sec))
+
+                if len(trajectory) >= 2:
+                    previous_point = trajectory[-2]
+                    current_point = trajectory[-1]
+                    distance = trajectory_helper.calculate_distance(previous_point, current_point)
+                    elapsed_time = trajectory_helper.calculate_elapsed_time(previous_point, current_point)
+                    speed = trajectory_helper.calculate_speed(distance, elapsed_time)
+                    if speed is not None:
+                        print(f"Speed: {speed:.2f} pixels/second")
+                    print(f"Distance: {distance:.2f} pixels")
+                    print(f"Elapsed time: {elapsed_time:.4f} seconds")
+
                 # .rectangle() draws a rectangle on the image (i.e the frame)
                 # parameters are (image, top left point, bottom right point, color, thickness)
                 cv.rectangle(display_frame, (x,y), (x+width, y+height), (0, 255, 0), 2)
