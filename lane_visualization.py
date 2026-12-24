@@ -1,5 +1,6 @@
 import cv2 as cv
 import numpy as np
+import trajectory
 
 NUM_BOARDS = 39 # number of lane boards
 BOARD_WIDTH = 5 # width of each board in pixels
@@ -181,6 +182,24 @@ def add_approach(lane):
 
     return lane_with_approach
 
+def draw_shot(lane, shot):
+    """
+    converts bowling board positions and distances
+    into pixel coordinates and draws the ball's path
+    """
+
+    pixel_points = []
+
+    for board, distance_ft in shot:
+
+        # converts one coordinate system to another
+        x = round(board_to_pixel(board))
+        y = distance_to_pixel(distance_ft)
+
+        pixel_points.append((x, y))
+
+    trajectory.draw_trajectory(lane, pixel_points)
+
 if __name__ == "__main__":
     lane = create_lane()
 
@@ -188,6 +207,19 @@ if __name__ == "__main__":
     draw_dots(lane)
     draw_range_markers(lane)
     draw_foul_line(lane)
+
+    simulated_shot = [
+        (25, 0),
+        (19, 15),
+        (13, 30),
+        (10, 38),
+        (9, 43),
+        (10, 48),
+        (13, 54),
+        (17, 60)
+    ]
+
+    draw_shot(lane, simulated_shot)
 
     lane = add_gutters(lane)
     lane = add_approach(lane)
